@@ -1,0 +1,15 @@
+Milestone 1: Core game logic
+- represent a 3x3 board
+- allow two players to take turns
+- detect wins
+- detect draws
+- prevent invalid moves
+
+Milestone 2: Pygame
+- Create game window
+- Draw a 3x3 board
+- handle mouse clicks
+- Display X and O
+- Display game result
+
+Milestone 3: AI opponent
