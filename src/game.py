@@ -16,14 +16,16 @@ class Status(Enum):
     WON = "won"
     DRAW = "draw"
 
+class Symbol(Enum):
+    X = "x"
+    O = "o"
+
 class Player:
-    def __init__(self, name, symbol):
+    def __init__(self, name, symbol: Symbol):
         self.name = name
         self.symbol = symbol
 
-    def play(self):
-        move = #get the click input from pygame as 2 digits or smth else maybe
-        return move
+    
 
 
 class TicTacToe:
@@ -38,22 +40,17 @@ class TicTacToe:
         self.turn = self.player1
         self.status = Status.PLAYING
         self.winner = None
-
-    def play_turn(self):
-        if self.move(self.turn):
-            self.update_status()
-
-    def move(self, player: Player):
-        move = player.play()
-
-        if move is None:
-            return
-
-        if self.board[move[0]][move[1]] is not None:
-            self.display_message("Choose an empty cell")
+            
+    def move(self, x, y):
+        if self.status != Status.PLAYING:
+            return False
+            
+        if self.board[x][y] is not None:
+            #self.display_message("Choose an empty cell")
             return False
         else:
-            self.board[move[0]][move[1]] = player.symbol
+            self.board[x][y] = self.turn.symbol
+            self.update_status()
             return True
 
     def switch_turn(self):      
@@ -80,10 +77,5 @@ class TicTacToe:
 
 
     
-    def display_message(self, message: str):
+    #def display_message(self, message: str):
         #some how make pygame display a message
-
-    
-
-
-
