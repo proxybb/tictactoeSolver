@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import TypeAlias
 
 WINNING_COMBINATIONS = [
    [[0, 0], [0, 1], [0, 2]],
@@ -11,71 +12,83 @@ WINNING_COMBINATIONS = [
    [[0, 2], [1, 1], [2, 0]]
 ]
 
-class Status(Enum):
-    PLAYING = "playing"
-    WON = "won"
-    DRAW = "draw"
-
 class Symbol(Enum):
     X = "x"
     O = "o"
 
-class Player:
-    def __init__(self, name, symbol: Symbol):
-        self.name = name
-        self.symbol = symbol
+State: TypeAlias = list[list[Symbol | None]]
+Action: TypeAlias = tuple[int, int]
 
-    
-
-
-class TicTacToe:
-    def __init__(self, player1: Player, player2: Player):
-        self.board = [
+#returns the S0 of the board (empty board)
+def initial_state() -> State:
+    return [
            [ None, None, None],
            [ None, None, None],
            [ None, None, None]             
         ]
-        self.player1 = player1
-        self.player2 = player2
-        self.turn = self.player1
-        self.status = Status.PLAYING
-        self.winner = None
-            
-    def move(self, x, y):
-        if self.status != Status.PLAYING:
-            return False
-            
-        if self.board[x][y] is not None:
-            #self.display_message("Choose an empty cell")
-            return False
-        else:
-            self.board[x][y] = self.turn.symbol
-            self.update_status()
-            return True
 
-    def switch_turn(self):      
-        if self.turn == self.player1:
-            self.turn = self.player2
-        else:
-            self.turn = self.player1
+#returns which player has next turn, given a state
+def player(state: State) -> Symbol:
+    x = 0
+    o = 0
+    for row in state:
+        for cell in row:
+            if cell == Symbol.X:
+                x += 1
+            elif cell == Symbol.O:
+                o += 1
+    if x > o:
+        return Symbol.O
+    else:
+        return Symbol.X
 
-    def update_status(self):
-        if self.check_winner(self.turn):
-            self.status = Status.WON
-            self.winner = self.turn         
-        elif not any(None in row for row in self.board):
-            self.status = Status.DRAW    
-        else:
-            self.switch_turn()
-    
-    def check_winner(self, player: Player):
-        symbol = player.symbol
+#returns all possible actions available in the current state
+def actions(state: State) -> set[Action]:
+    possible_actions = set()
+    for row_index, row in enumerate(state):
+        for col_index, cell in enumerate(row):
+            if cell is None:
+                possible_actions.add((row_index, col_index))
+    return possible_actions
+
+# returns the state that results from taking a given action in the current state
+def result(state: State, action: Action) -> State:
+    if terminal(state):
+        raise ValueError("game is over")
+    if (action[0], action[1]) not in actions(state):
+        raise ValueError("invalid move")
+    symbol = player(state)
+    new_board = [row.copy() for row in state]    
+    new_board[action[0]][action[1]] = symbol
+    return new_board
+
+#returns the winner of the game if theres one
+def winner(state: State) -> Symbol | None:
+    for symbol in Symbol:
         for combination in WINNING_COMBINATIONS:
-            if all(self.board[row][col] == symbol for row, col in combination):
-                return True
-        return False
+            if all(state[row][col] == symbol for row, col in combination):
+                return symbol
+    return None
 
+#returns whether the game is over (bool)
+def terminal(state: State) -> bool:
+    if winner(state):
+        return True
+    if not actions(state):
+        return True
+    return False
 
+#func, returns numerical value of the game (1, 0, -1)
+def utility(state: State) -> int:
+    if not terminal(state):
+        raise ValueError("game not over")
+
+    util = winner(state)
+
+    if util == Symbol.X:
+        return 1
+    elif util == Symbol.O:
+        return -1
+    else:
+        return 0
     
-    #def display_message(self, message: str):
-        #some how make pygame display a message
